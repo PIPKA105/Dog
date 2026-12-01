@@ -26,6 +26,18 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
           echo "Detected Gradle project in: $PROJECT_DIR"
 
+      - name: Patch PortManager.kt if needed
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/ports/gtavlauncher/PortManager.kt")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              t = t.replace('writeText("url=$urlStr\ntime=', 'writeText("url=$urlStr;time=')
+              p.write_text(t, encoding="utf-8")
+          EOF
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
